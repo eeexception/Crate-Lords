@@ -1,0 +1,35 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/ai", "crates/sim", "crates/client", "crates/app"]
+default-members = ["crates/app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+craterlords_core = { path = "crates/core" }
+craterlords_ai = { path = "crates/ai" }
+craterlords_sim = { path = "crates/sim" }
+craterlords_client = { path = "crates/client" }
+
+bevy = { version = "0.18.1", default-features = false }
+avian3d = { version = "0.6", default-features = false }
+bevy_egui = { version = "0.39.1" }
+glam = { version = "0.30", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ron = "0.12"
+
+# Fast-enough debug builds: light optimisation for our code, full for dependencies.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

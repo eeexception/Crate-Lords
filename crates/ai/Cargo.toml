@@ -1,0 +1,12 @@
+[package]
+name = "craterlords_ai"
+description = "CRATERLORDS rule-based AI player controllers. They only read game state and emit gameplay commands."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+craterlords_core.workspace = true
+glam.workspace = true
+serde.workspace = true

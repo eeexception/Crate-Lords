@@ -1,0 +1,14 @@
+[package]
+name = "craterlords_client"
+description = "CRATERLORDS presentation layer: rendering, cameras, input, UI, audio and visual effects."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+craterlords_core.workspace = true
+craterlords_sim.workspace = true
+glam.workspace = true
+bevy = { workspace = true, default-features = true, features = ["wav"] }
+bevy_egui.workspace = true

@@ -1,0 +1,13 @@
+[package]
+name = "craterlords_sim"
+description = "CRATERLORDS headless authoritative simulation host: runs the core session with rigid-body physics, without rendering."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+craterlords_core.workspace = true
+glam.workspace = true
+bevy = { workspace = true, features = ["std", "bevy_log"] }
+avian3d = { workspace = true, features = ["3d", "f32", "parry-f32", "parallel"] }
