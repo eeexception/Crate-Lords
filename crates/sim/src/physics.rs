@@ -26,7 +26,13 @@ pub struct DebrisBody(pub DebrisId);
 #[derive(Component)]
 pub struct TerrainChunk(pub usize);
 
-const DEBRIS_MASS: f32 = 400.0;
+/// Density of loose parts in kg per cubic metre. Mass and inertia both follow from the
+/// collider, so they always fit together.
+const DEBRIS_DENSITY: f32 = 700.0;
+
+fn debris_mass(half: Vec3) -> f32 {
+    (8.0 * half.x * half.y * half.z * DEBRIS_DENSITY).max(20.0)
+}
 const TRACK_WIDTH: f32 = 0.28;
 
 #[derive(Resource, Default)]
@@ -156,7 +162,7 @@ pub(crate) fn sync_world(mut commands: Commands, authority: Res<Authority>, mut 
                 AngularDamping(session.config.physics.angular_damping),
                 Friction::new(0.6),
                 Restitution::new(0.05),
-                SleepingDisabled,
+                (SleepingDisabled, MaxLinearSpeed(90.0), MaxAngularSpeed(12.0)),
                 Transform::from_translation(t.pos).with_rotation(t.rot),
             ))
             .id();
@@ -180,8 +186,9 @@ pub(crate) fn sync_world(mut commands: Commands, authority: Res<Authority>, mut 
                 DebrisBody(d.id),
                 RigidBody::Dynamic,
                 Collider::cuboid(d.half.x * 2.0, d.half.y * 2.0, d.half.z * 2.0),
-                Mass(DEBRIS_MASS),
-                NoAutoMass,
+                ColliderDensity(DEBRIS_DENSITY),
+                MaxLinearSpeed(60.0),
+                MaxAngularSpeed(25.0),
                 LinearVelocity(d.lin_vel),
                 AngularVelocity(d.ang_vel),
                 LinearDamping(0.1),
@@ -215,14 +222,23 @@ pub(crate) fn drive_tanks(
             BodyRef::Tank(id) => {
                 let Some(Ok((body, mut lv, mut av))) = pw.tanks.get(&id).map(|e| tanks.get_mut(*e)) else { continue };
                 let t = battle.tank(id);
-                lv.0 += impulse / body.mass;
+                let dv = impulse / body.mass;
                 let torque = (point - t.pos).cross(impulse);
-                av.0 += t.rot * ((t.rot.inverse() * torque) * body.inv_inertia);
+                let dw = t.rot * ((t.rot.inverse() * torque) * body.inv_inertia);
+                if dv.is_finite() && dw.is_finite() {
+                    lv.0 += dv;
+                    av.0 = (av.0 + dw).clamp_length_max(10.0);
+                }
             }
             BodyRef::Debris(id) => {
                 let Some(Ok((mut lv, mut av))) = pw.debris.get(&id).map(|e| debris.get_mut(*e)) else { continue };
-                lv.0 = (lv.0 + impulse / DEBRIS_MASS).clamp_length_max(18.0);
-                av.0 += Vec3::new(impulse.z, 0.0, -impulse.x) / DEBRIS_MASS * 0.5;
+                let mass = battle.debris.iter().find(|d| d.id == id).map_or(200.0, |d| debris_mass(d.half));
+                // The rules send a fraction of the tank impulse; scale it to the part's weight.
+                let dv = (impulse * 8.0 / mass).clamp_length_max(14.0);
+                if dv.is_finite() {
+                    lv.0 = (lv.0 + dv).clamp_length_max(25.0);
+                    av.0 = (av.0 + Vec3::new(dv.z, 0.0, -dv.x) * 0.4).clamp_length_max(15.0);
+                }
             }
         }
     }
@@ -232,8 +248,10 @@ pub(crate) fn drive_tanks(
         let tcfg = cfg.tanks.get(t.class);
         let cmd = battle.drive_command(cfg, &session.players, t.id);
         let out = track_forces(&battle.world, cfg, tcfg, t.pos, t.rot, lv.0, av.0, cmd, dt, body.inv_inertia);
-        lv.0 += out.0;
-        av.0 += out.1;
+        if out.0.is_finite() && out.1.is_finite() {
+            lv.0 += out.0;
+            av.0 += out.1;
+        }
         body.grounded = out.2;
     }
 }

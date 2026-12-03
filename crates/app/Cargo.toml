@@ -20,5 +20,5 @@ craterlords_core.workspace = true
 craterlords_ai.workspace = true
 craterlords_sim.workspace = true
 craterlords_client.workspace = true
-bevy = { workspace = true }
+bevy = { workspace = true, default-features = true }
 serde_json.workspace = true

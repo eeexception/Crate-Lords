@@ -1,5 +1,7 @@
 //! CRATERLORDS application glue: connects player controllers to the simulation.
 
+pub mod dev;
+
 use bevy::prelude::*;
 use craterlords_ai::AiPlayer;
 use craterlords_core::command::Command;

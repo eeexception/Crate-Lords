@@ -2,6 +2,7 @@
 
 use bevy::prelude::*;
 use craterlords_core::command::Command;
+use craterlords_core::voxel::Material;
 use craterlords_core::glam::Vec3;
 use craterlords_core::prelude::*;
 use craterlords_core::tank::rest_height;

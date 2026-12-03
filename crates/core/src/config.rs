@@ -550,13 +550,15 @@ pub struct AiConfig {
     pub power_error: f32,
     /// Seconds an AI player waits before acting, so humans can follow what happens.
     pub think_delay: f32,
+    /// Seconds an AI player keeps the gun laid on target before firing.
+    pub aim_delay: f32,
     pub mortar_chance: f32,
     pub tracer_chance: f32,
 }
 
 impl Default for AiConfig {
     fn default() -> Self {
-        Self { aim_error_deg: 1.6, power_error: 0.035, think_delay: 0.9, mortar_chance: 0.25, tracer_chance: 0.2 }
+        Self { aim_error_deg: 1.6, power_error: 0.035, think_delay: 0.9, aim_delay: 1.0, mortar_chance: 0.25, tracer_chance: 0.2 }
     }
 }
 

@@ -251,7 +251,7 @@ impl AiPlayer {
         let pitch = s.pitch + self.rng.gauss() * err;
         let power = (s.power * (1.0 + self.rng.gauss() * ai.power_error)).clamp(0.05, 1.0);
         let tracer = has_tracer && weapon == WeaponKind::Shell && self.rng.chance(ai.tracer_chance);
-        self.step = Step::Aimed { left: 0.8, tracer };
+        self.step = Step::Aimed { left: ai.aim_delay, tracer };
         let _ = tank;
         vec![
             Command::Drive { throttle: 0.0, steer: 0.0 },
