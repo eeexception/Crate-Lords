@@ -246,10 +246,10 @@ impl Default for WeaponsConfig {
     fn default() -> Self {
         let shell = WeaponConfig {
             name: "Standard Shell".into(),
-            price: 100,
+            price: 80,
             blast_radius: 4.5,
-            blast_damage: 45.0,
-            direct_damage: 25.0,
+            blast_damage: 50.0,
+            direct_damage: 35.0,
             crater_radius: 3.6,
             terrain_power: 4.0,
             impulse: 60000.0,

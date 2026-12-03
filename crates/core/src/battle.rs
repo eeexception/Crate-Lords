@@ -276,7 +276,10 @@ impl Battle {
         ctx.events.push(GameEvent::TurnCompleted { turn: self.turn.number, tank: self.turn.tank, attacked: self.turn.attacked });
         self.turns_since_damage += 1;
         self.check_victory();
-        if self.outcome.is_none() && self.turns_since_damage >= ctx.cfg.rules.stalemate_turns {
+        // Nobody can hurt anybody any more: decide the battle on surviving tanks.
+        let out_of_ammo = ctx.players.iter().all(|p| p.inventory.shells == 0 && p.inventory.mortars == 0 || self.remaining_tanks(p.id) == 0);
+        let disarmed = self.tanks.iter().all(|t| t.eliminated || !t.can_fire());
+        if self.outcome.is_none() && (self.turns_since_damage >= ctx.cfg.rules.stalemate_turns || out_of_ammo || disarmed) {
             self.outcome = Some(self.winner_by_survivors());
         }
         if self.outcome.is_none() {

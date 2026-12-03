@@ -85,7 +85,7 @@ impl Plugin for SimPlugin {
                 (process_commands, step_session, physics::sync_world, physics::drive_tanks).chain(),
             )
             .add_systems(FixedLast, (physics::read_back, publish_events).chain())
-            .add_systems(Last, clear_events);
+            .add_systems(First, clear_events);
     }
 }
 
@@ -119,13 +119,17 @@ fn clear_events(mut out: ResMut<SimEvents>) {
 
 /// An app that runs the simulation without any window or renderer. Each call to
 /// `app.update()` advances the game by exactly one simulation step.
-///
-/// The app is returned ready to step (plugin setup is already finished), so add only
-/// simple plugins and systems to it afterwards.
 pub fn headless_app() -> App {
+    headless_app_with(|_| {})
+}
+
+/// Like [`headless_app`], with a chance to add more plugins (player controllers, say)
+/// before the app is made ready to step.
+pub fn headless_app_with(configure: impl FnOnce(&mut App)) -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, TransformPlugin, SimPlugin));
     app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(std::time::Duration::from_secs_f64(1.0 / 60.0)));
+    configure(&mut app);
     app.finish();
     app.cleanup();
     app
