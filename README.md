@@ -84,3 +84,8 @@ Environment variables read by the desktop app:
 * `CRATERLORDS_SEED=<n>` sets the battlefield seed for that session.
 * `CRATERLORDS_AI_AIM_DELAY=<seconds>` makes AI players hold their aim longer.
 * `CRATERLORDS_SCREENSHOTS=<dir>` with `CRATERLORDS_SHOT_TIMES=2,10,30` saves screenshots at those seconds and exits.
+
+## License
+
+CRATERLORDS is licensed under the [GNU General Public License, version 3 only](LICENSE)
+(`GPL-3.0-only`).
