@@ -87,5 +87,4 @@ Environment variables read by the desktop app:
 
 ## License
 
-CRATERLORDS is licensed under the [GNU General Public License, version 3 only](LICENSE)
-(`GPL-3.0-only`).
+CRATERLORDS is licensed under the [MIT License](LICENSE).
